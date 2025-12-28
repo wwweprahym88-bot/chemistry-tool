@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أداة التوزيع الإلكتروني</title>
+
+<style>
+body{
+    margin:0;
+    font-family: "Cairo", Arial, sans-serif;
+    background: linear-gradient(135deg,#e3f2fd,#f1f8e9);
+    color:#333;
+}
+header{
+    background:#1565c0;
+    color:white;
+    padding:15px;
+    text-align:center;
+    font-size:22px;
+    font-weight:bold;
+}
+header span{
+    display:block;
+    font-size:14px;
+    margin-top:5px;
+}
+.container{
+    max-width:850px;
+    margin:30px auto;
+    background:white;
+    padding:25px;
+    border-radius:16px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.1);
+}
+.info{
+    background:#e3f2fd;
+    padding:15px;
+    border-radius:12px;
+    margin-bottom:20px;
+    line-height:1.9;
+}
+.input-area{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+input{
+    flex:1;
+    padding:12px;
+    font-size:16px;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+button{
+    padding:12px 25px;
+    background:#1565c0;
+    color:white;
+    border:none;
+    border-radius:8px;
+    font-size:16px;
+    cursor:pointer;
+}
+button:hover{
+    background:#0d47a1;
+}
+.result{
+    margin-top:20px;
+    background:#f9fbe7;
+    padding:15px;
+    border-radius:12px;
+}
+.levels{
+    margin-top:15px;
+}
+.level{
+    background:#e1f5fe;
+    padding:10px;
+    margin-bottom:8px;
+    border-radius:8px;
+}
+footer{
+    text-align:center;
+    margin:25px 0;
+    font-size:14px;
+    color:#555;
+}
+@media(max-width:600px){
+    header{font-size:18px;}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    أداة التوزيع الإلكتروني للعناصر الكيميائية
+    <span>إعداد: إبراهيم أيمن</span>
+</header>
+
+<div class="container">
+
+    <div class="info">
+        🔹 أدخل <strong>العدد الذري</strong> أو <strong>اسم العنصر</strong>  
+        <br>
+        🔹 ستظهر نتيجة التوزيع الإلكتروني وفق <strong>مبدأ البناء التصاعدي</strong>
+        مع تمثيل مبسط لمستويات الطاقة.
+    </div>
+
+    <div class="input-area">
+        <input type="text" id="inputElement" placeholder="مثال: 11 أو Na">
+        <button onclick="calculate()">توزيع</button>
+    </div>
+
+    <div id="output" class="result" style="display:none;"></div>
+    <div id="levels" class="levels"></div>
+
+</div>
+
+<footer>
+    أداة تعليمية لطلاب المرحلة الثانوية – الكيمياء
+</footer>
+
+<script>
+const elements = {
+    h:1, he:2, li:3, be:4, b:5, c:6, n:7, o:8, f:9, ne:10,
+    na:11, mg:12, al:13, si:14, p:15, s:16, cl:17, ar:18
+};
+
+const orbitals = [
+    {o:"1s",c:2},{o:"2s",c:2},{o:"2p",c:6},
+    {o:"3s",c:2},{o:"3p",c:6},
+    {o:"4s",c:2},{o:"3d",c:10},{o:"4p",c:6},
+    {o:"5s",c:2},{o:"4d",c:10},{o:"5p",c:6},
+    {o:"6s",c:2},{o:"4f",c:14},{o:"5d",c:10},{o:"6p",c:6},
+    {o:"7s",c:2}
+];
+
+function calculate(){
+    let input = document.getElementById("inputElement").value.trim().toLowerCase();
+    let Z = parseInt(input);
+
+    if(isNaN(Z)){
+        Z = elements[input];
+    }
+
+    if(!Z || Z<1 || Z>118){
+        alert("❌ خطأ: أدخل عددًا ذريًا صحيحًا من 1 إلى 118 أو اسم عنصر معروف.");
+        return;
+    }
+
+    let remaining = Z;
+    let config = [];
+    let levels = {};
+
+    for(let orb of orbitals){
+        if(remaining<=0) break;
+        let e = Math.min(orb.c, remaining);
+        config.push(`${orb.o}<sup>${e}</sup>`);
+        remaining -= e;
+
+        let lvl = orb.o.charAt(0);
+        levels[lvl] = (levels[lvl] || 0) + e;
+    }
+
+    document.getElementById("output").style.display="block";
+    document.getElementById("output").innerHTML =
+        `<strong>⚛️ التوزيع الإلكتروني:</strong><br>${config.join(" ، ")}`;
+
+    let levelsDiv = document.getElementById("levels");
+    levelsDiv.innerHTML = "<strong>🔵 مستويات الطاقة:</strong>";
+
+    for(let l in levels){
+        levelsDiv.innerHTML +=
+            `<div class="level">المستوى ${l} : ${levels[l]} إلكترون</div>`;
+    }
+}
+</script>
+
+</body>
+</html>
